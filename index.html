@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vos coupons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111318);--ink:light-dark(#15171c,#f2f3f5);--mute:light-dark(#646a76,#9aa0ab);--line:light-dark(#e7e8ec,#2a2e37);--fill:light-dark(#f2f3f5,#1d2027);--card:light-dark(#fff,#171a20);--soft:light-dark(#fff1ed,#2b1914);--acc:#f0472b;--acc-ink:light-dark(#c42f15,#ff8d75)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.02em}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1180px;margin-inline:auto;padding-inline:20px}
+.btn{min-height:44px;padding:0 20px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-weight:600;transition:transform .15s,box-shadow .15s}
+.btn:hover{box-shadow:0 6px 18px #f0472b40}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.55;cursor:progress}
+.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.ghost:hover{box-shadow:none;border-color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:10px;padding-block:16px}
+.top b{font-size:18px;font-weight:800;flex:1;letter-spacing:-.01em}
+.lang{position:relative}
+.lang select{appearance:none;min-height:40px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);padding:0 34px 0 14px;font-size:15px;font-weight:500}
+.lang::after{content:"";position:absolute;right:14px;top:50%;width:7px;height:7px;border:solid var(--mute);border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:32px;padding-block:28px 32px}
+.hero h1{font-size:clamp(30px,4.6vw,46px);font-weight:800;max-width:17ch}
+.hero h1 em{font-style:normal;color:var(--acc)}
+.hero p{margin:12px 0 22px;color:var(--mute);font-size:17px;max-width:50ch}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;background:var(--fill);border-radius:999px;padding:4px}
+.seg button{min-height:40px;padding:0 18px;border:0;border-radius:999px;background:transparent;font-weight:600;color:var(--mute)}
+.seg .on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0000001f}
+.rad{min-height:44px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);padding:0 14px;font-weight:500}
+.art{width:min(34vw,340px)}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.art{display:none}}
+</style>
+<header class="wrap">
+  <div class="top">
+    <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 9a2 2 0 0 1 2-2h22a2 2 0 0 1 2 2v3a4 4 0 0 0 0 8v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a4 4 0 0 0 0-8z" fill="#f0472b"/><path d="M12 9v14" stroke="#fff" stroke-width="2" stroke-dasharray="2 2.5"/></svg>
+    <b>Coupons</b>
+    <span class="lang"><select id="lang" aria-label="Langue"></select></span>
+  </div>
+  <div class="hero">
+    <div>
+      <h1 id="htitle">Des offres près de chez vous, <em>en un clic</em></h1>
+      <p id="hsub">Choisissez une offre, laissez vos coordonnées, le coupon vous est envoyé.</p>
+      <div class="filters">
+        <div class="seg" role="group" aria-label="Filtrer les offres">
+          <button class="on" id="fAll" type="button">Toutes les offres</button>
+          <button id="fNear" type="button">Autour de moi</button>
+        </div>
+        <select class="rad" id="radius" aria-label="Rayon de recherche" hidden>
+          <option value="5">5 km</option><option value="10">10 km</option><option value="25">25 km</option><option value="50" selected>50 km</option><option value="100">100 km</option>
+        </select>
+      </div>
+    </div>
+    <svg class="art" viewBox="0 0 340 230" aria-hidden="true">
+      <g transform="rotate(-9 170 115)">
+        <path d="M40 40h260a10 10 0 0 1 10 10v35a18 18 0 0 0 0 36v35a10 10 0 0 1-10 10H40a10 10 0 0 1-10-10v-35a18 18 0 0 0 0-36V50a10 10 0 0 1 10-10z" fill="var(--soft)"/>
+        <path d="M222 48v128" stroke="#f0472b" stroke-opacity=".35" stroke-width="3" stroke-dasharray="6 7"/>
+      </g>
+      <g transform="rotate(5 170 125)">
+        <path d="M44 62h252a10 10 0 0 1 10 10v33a17 17 0 0 0 0 34v33a10 10 0 0 1-10 10H44a10 10 0 0 1-10-10v-33a17 17 0 0 0 0-34V72a10 10 0 0 1 10-10z" fill="#f0472b"/>
+        <path d="M226 70v116" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-dasharray="6 7"/>
+        <text x="66" y="132" fill="#fff" font-family="Figtree,sans-serif" font-weight="800" font-size="52" letter-spacing="-2">-20%</text>
+        <text x="68" y="160" fill="#fff" fill-opacity=".85" font-family="Figtree,sans-serif" font-weight="600" font-size="15">sur votre commande</text>
+        <circle cx="266" cy="128" r="20" fill="none" stroke="#fff" stroke-width="3"/>
+        <path d="M257 128l6 6 12-13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </svg>
+  </div>
+</header>
+
+<style>
+main{padding-block:8px 64px}
+.demo{display:inline-block;font-size:13px;font-weight:600;color:var(--acc-ink);background:var(--soft);border-radius:999px;padding:4px 12px;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px}
+.tk{background:var(--card);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;overflow:hidden;transition:box-shadow .2s,transform .2s}
+.tk:hover{box-shadow:0 12px 30px #15171c14;transform:translateY(-2px)}
+.tk img.bn{width:100%;aspect-ratio:16/8;object-fit:cover;display:block;background:var(--fill)}
+.tk .ph{aspect-ratio:16/7;background:var(--soft) radial-gradient(circle at 1px 1px,#f0472b26 1.5px,transparent 0) 0 0/18px 18px;display:grid;place-items:center}
+.tk .bd{padding:16px 18px 18px;flex:1;display:flex;flex-direction:column;gap:10px}
+.tk h3{font-size:20px;font-weight:800}
+.tk .ds{margin:0;color:var(--mute);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.st{display:flex;flex-wrap:wrap;gap:6px}
+.st span{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;background:var(--fill);border-radius:999px;padding:3px 10px 3px 3px}
+.st img,.st i{width:22px;height:22px;border-radius:50%;object-fit:cover;background:var(--line);display:inline-block}
+.rl{list-style:none;margin:2px 0 0;padding:0;font-size:14px;color:var(--mute);display:grid;gap:3px}
+.rl li{padding-left:22px;background:no-repeat 0 .3em/14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' fill='none' stroke='%23f0472b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.tk .ft{position:relative;border-top:2px dashed var(--line);padding:14px 18px 18px}
+.tk .ft::before,.tk .ft::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}
+.tk .ft::before{left:-12px}.tk .ft::after{right:-12px}
+.tk .ft .btn{width:100%}
+.state{text-align:center;padding:48px 20px;border:1.5px dashed var(--line);border-radius:20px}
+.state h2{font-size:22px;font-weight:800;margin:14px 0 6px}
+.state p{color:var(--mute);margin:0 auto 20px;max-width:44ch}
+.state .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.sk{height:400px;border-radius:18px;background:linear-gradient(90deg,var(--fill) 30%,var(--card) 50%,var(--fill) 70%);background-size:200% 100%;animation:sh 1.3s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+</style>
+<main class="wrap">
+  <div id="msg"></div>
+  <div id="list" class="grid" aria-live="polite"></div>
+</main>
+
+<style>
+dialog{border:0;padding:0;border-radius:22px;width:min(540px,calc(100% - 24px));max-height:calc(100dvh - 24px);background:var(--card);color:var(--ink);box-shadow:0 30px 80px #0000004d}
+dialog::backdrop{background:#0d0f14a6;backdrop-filter:blur(3px)}
+.dh{display:flex;align-items:flex-start;gap:12px;padding:22px 22px 0}
+.dh h2{font-size:22px;font-weight:800;flex:1;padding-top:6px}
+.x{width:40px;height:40px;border-radius:50%;border:0;background:var(--fill);font-size:22px;line-height:1;flex:none}
+.steps{display:flex;gap:6px;padding:16px 22px 0;font-size:13px;font-weight:600;color:var(--mute)}
+.steps span{flex:1;border-top:4px solid var(--fill);border-radius:2px;padding-top:6px}
+.steps .cur{border-color:var(--acc);color:var(--ink)}
+.db{padding:20px 22px 24px}
+.q{border:0;margin:0 0 22px;padding:0}
+.q legend{font-weight:700;font-size:17px;margin-bottom:10px;padding:0}
+.q .tag{font-size:12px;color:var(--acc-ink);display:block;font-weight:600;margin-bottom:2px}
+.q .hint{font-size:14px;color:var(--mute);margin:-4px 0 10px}
+.opt{display:flex;gap:10px;align-items:center;min-height:48px;border:1.5px solid var(--line);border-radius:12px;padding:8px 14px;margin-bottom:8px;cursor:pointer;font-weight:500}
+.opt:has(input:checked){border-color:var(--acc);background:var(--soft)}
+.opt input{width:20px;height:20px;accent-color:var(--acc);flex:none;margin:0}
+.fld{display:block;margin-bottom:14px}
+.fld span{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.fld input,.fld select,textarea{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;padding:8px 14px;background:var(--bg)}
+.fld input:focus,.fld select:focus,textarea:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 4px #f0472b26}
+textarea{min-height:84px;resize:vertical}
+.ph2{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:8px}
+.err{color:var(--acc-ink);font-size:14px;font-weight:500;margin:2px 0 12px}
+.err:empty{display:none}
+.acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+.acts .btn{flex:1 1 160px}
+.res{text-align:center;padding:4px 0}
+.res svg{margin:0 auto 12px;display:block}
+.res h3{font-size:24px;font-weight:800;margin-bottom:8px}
+.res p{margin:0 0 20px;color:var(--mute)}
+</style>
+<dialog id="dlg" aria-labelledby="dt">
+  <div class="dh"><h2 id="dt"></h2><button class="x" id="dx" type="button" aria-label="Fermer">×</button></div>
+  <div class="steps" id="steps"></div>
+  <div class="db" id="db"></div>
+</dialog>
+
+<script>
+{
+// ---- Configuration -------------------------------------------------------
+const CFG = {
+  api: 'https://nomad.api.inocentumhub.us/api/v1/public',
+  platform: 'Web',            // XPlatformOptions : SwaggerUI | Android | iOS | Web | API
+  defaultLang: 'fr',
+  // Convention des jours (voucherUseOnDays) : 0 = lundi (convention Python). Changer si besoin.
+  days: ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche']
+};
+const LANGS = [['en','English'],['fr','Français'],['de','Deutsch'],['es','Español'],['it','Italiano'],['pt','Português'],['nl','Nederlands'],['da','Dansk'],['sv','Svenska'],['no','Norsk'],['ja','日本語']];
+const DIAL = [['+33','France'],['+32','Belgique'],['+41','Suisse'],['+352','Luxembourg'],['+377','Monaco'],['+44','Royaume-Uni'],['+49','Allemagne'],['+34','Espagne'],['+39','Italie'],['+351','Portugal'],['+31','Pays-Bas'],['+45','Danemark'],['+46','Suède'],['+47','Norvège'],['+1','États-Unis / Canada'],['+212','Maroc'],['+213','Algérie'],['+216','Tunisie'],['+971','Émirats arabes unis'],['+81','Japon']];
+
+// ---- State ---------------------------------------------------------------
+const qs = new URLSearchParams(location.search);
+const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
+const S = {
+  lang: qs.get('lang') || store('cp_lang') || CFG.defaultLang,
+  storeId: qs.get('store'),
+  openId: qs.get('campaign'),
+  near: null, demo: false, campaigns: [], c: null, quiz: [], answers: {}
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const safeUrl = u => /^(https?:|data:image\/)/i.test(u || '') ? u : '';
+const fmt = d => { const x = new Date(d); return isNaN(x) ? '' : x.toLocaleDateString('fr-FR', {day:'numeric', month:'long', year:'numeric'}); };
+
+// ---- API -----------------------------------------------------------------
+class ApiErr extends Error { constructor(m, net) { super(m); this.net = net; } }
+const detail = (d, st) => {
+  if (typeof d?.detail === 'string') return d.detail;
+  if (Array.isArray(d?.detail)) return d.detail.map(e => `${(e.loc || []).slice(-1)[0] ?? ''} : ${e.msg}`).join(' · ');
+  if (d?.message) return d.message;
+  return `Erreur ${st}`;
+};
+async function api(path, body) {
+  if (S.demo) return demo(path, body);
+  let r;
+  try {
+    r = await fetch(CFG.api + path, {
+      method: body ? 'POST' : 'GET',
+      headers: Object.assign({'x-platform': CFG.platform, 'lang': S.lang}, body ? {'Content-Type': 'application/json'} : {}),
+      body: body ? JSON.stringify(body) : undefined
+    });
+  } catch { throw new ApiErr("Impossible de joindre l'API (réseau ou CORS).", true); }
+  let d = null; try { d = await r.json(); } catch {}
+  if (!r.ok) { const e = new ApiErr(detail(d, r.status)); e.status = r.status; throw e; }
+  return d;
+}
+
+// ---- Languages -----------------------------------------------------------
+function fillLangs(list) {
+  $('lang').innerHTML = list.map(([c, n]) => `<option value="${esc(c)}"${c === S.lang ? ' selected' : ''}>${esc(n)}</option>`).join('');
+}
+fillLangs(LANGS);
+api('/supported_languages').then(l => { if (Array.isArray(l) && l.length) fillLangs(l.map(x => [x.code, x.nativeName || x.name])); }).catch(() => {});
+$('lang').addEventListener('change', e => { S.lang = e.target.value; store('cp_lang', S.lang); load(); });
+
+// ---- Campaign rules ------------------------------------------------------
+function rules(c) {
+  const r = [];
+  const m = c.voucherActivationMode || 'Days';
+  const dates = c.voucherValidDates || [];
+  if (m === 'Days') {
+    const d = c.voucherActivationDelay || 0;
+    r.push(d > 0 ? `Activable ${d} jour${d > 1 ? 's' : ''} après réception` : 'Utilisable dès réception');
+    if (c.voucherUseWithinAfterDelay) r.push(`Valable ${c.voucherUseWithinAfterDelay} jour${c.voucherUseWithinAfterDelay > 1 ? 's' : ''}`);
+  } else if (m === 'Dates' && dates.length) {
+    r.push('Valable le ' + dates.slice(0, 3).map(fmt).join(', ') + (dates.length > 3 ? '…' : ''));
+  } else if (m === 'DateRange' && dates.length) {
+    r.push(`Valable du ${fmt(dates[0])}${dates[1] ? ' au ' + fmt(dates[1]) : ''}`);
+  }
+  if (c.voucherUseOnDays?.length && c.voucherUseOnDays.length < 7) r.push('Uniquement le ' + c.voucherUseOnDays.map(i => CFG.days[i] ?? i).join(', '));
+  if (c.endsAt) r.push(`Offre jusqu'au ${fmt(c.endsAt)}`);
+  if (c.voucherDownloadLimit) r.push(`Limité à ${c.voucherDownloadLimit} coupons`);
+  return r;
+}
+
+// ---- List ----------------------------------------------------------------
+function card(c) {
+  const bn = safeUrl(c.banner);
+  const stores = (c.stores || []).filter(s => s.isActive !== false);
+  return `<article class="tk">
+    ${bn ? `<img class="bn" src="${esc(bn)}" alt="" loading="lazy">` : `<div class="ph" aria-hidden="true"><svg width="84" height="56" viewBox="0 0 72 48"><path d="M8 4h56a4 4 0 0 1 4 4v8a8 8 0 0 0 0 16v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-8a8 8 0 0 0 0-16V8a4 4 0 0 1 4-4z" fill="#f0472b"/><path d="M50 8v32" stroke="#fff" stroke-opacity=".7" stroke-width="2.5" stroke-dasharray="3 4"/><path d="M18 31l14-14" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="19" cy="18" r="3" fill="#fff"/><circle cx="31" cy="30" r="3" fill="#fff"/></svg></div>`}
+    <div class="bd">
+      <h3>${esc(c.title)}</h3>
+      <p class="ds">${esc(c.description)}</p>
+      ${stores.length ? `<div class="st">${stores.slice(0, 4).map(s => `<span>${safeUrl(s.logo) ? `<img src="${esc(safeUrl(s.logo))}" alt="">` : '<i></i>'}${esc(s.name)}</span>`).join('')}${stores.length > 4 ? `<span>+${stores.length - 4}</span>` : ''}</div>` : ''}
+      <ul class="rl">${rules(c).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    </div>
+    <div class="ft"><button class="btn" type="button" data-id="${esc(c.id)}">Obtenir mon coupon</button></div>
+  </article>`;
+}
+function note(html) { $('msg').innerHTML = html ? `<div class="state"><p style="margin:0">${html}</p></div>` : ''; }
+const stateBox = (t, m, acts) => `<div class="state">
+  <svg width="72" height="52" viewBox="0 0 72 52" aria-hidden="true"><path d="M8 6h56a4 4 0 0 1 4 4v8a8 8 0 0 0 0 16v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-8a8 8 0 0 0 0-16v-8a4 4 0 0 1 4-4z" fill="var(--soft)"/><path d="M48 10v32" stroke="#f0472b" stroke-width="2.5" stroke-dasharray="3 4"/><path d="M20 20l12 12M32 20L20 32" stroke="#f0472b" stroke-width="3" stroke-linecap="round"/></svg>
+  <h2>${esc(t)}</h2><p>${esc(m)}</p>${acts ? `<div class="row">${acts}</div>` : ''}</div>`;
+
+async function load() {
+  $('list').innerHTML = '<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
+  $('msg').innerHTML = '';
+  const body = S.storeId ? {storeId: S.storeId} : S.near ? {storeLocation: S.near} : {};
+  try {
+    S.campaigns = await api('/campaigns', body) || [];
+    $('list').innerHTML = S.campaigns.length ? S.campaigns.map(card).join('')
+      : stateBox('Aucune offre pour le moment', S.near ? 'Rien dans ce rayon : essayez une distance plus grande.' : 'Revenez bientôt, de nouvelles offres arrivent régulièrement.', '');
+    if (S.openId) { const c = S.campaigns.find(x => x.id === S.openId); S.openId = null; if (c) open(c); }
+  } catch (e) {
+    $('list').innerHTML = '';
+    $('msg').innerHTML = stateBox("Les offres n'ont pas pu être chargées", e.message,
+      `<button class="btn" type="button" id="retry">Réessayer</button>${e.net ? '<button class="btn ghost" type="button" id="godemo">Voir un exemple</button>' : ''}`);
+    $('retry').onclick = load;
+    if ($('godemo')) $('godemo').onclick = () => { S.demo = true; $('msg').insertAdjacentHTML('afterend', '<p class="demo">Mode démo · données d\'exemple, rien n\'est envoyé</p>'); load(); };
+  }
+}
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('button[data-id]'); if (!b) return;
+  const c = S.campaigns.find(x => x.id === b.dataset.id); if (c) open(c);
+});
+
+// ---- Filters -------------------------------------------------------------
+function setFilter(near) {
+  $('fAll').classList.toggle('on', !near); $('fNear').classList.toggle('on', !!near); $('radius').hidden = !near;
+}
+$('fAll').onclick = () => { S.near = null; S.storeId = null; setFilter(false); load(); };
+$('fNear').onclick = () => {
+  if (!navigator.geolocation) return note('<p>La géolocalisation n\'est pas disponible sur cet appareil.</p>');
+  $('fNear').disabled = true;
+  navigator.geolocation.getCurrentPosition(p => {
+    $('fNear').disabled = false;
+    S.storeId = null; S.near = {lat: p.coords.latitude, lng: p.coords.longitude, radius: +$('radius').value};
+    setFilter(true); load();
+  }, () => { $('fNear').disabled = false; note('<p>Position refusée ou indisponible. Autorisez la localisation pour voir les offres proches.</p>'); }, {timeout: 10000});
+};
+$('radius').onchange = () => { if (S.near) { S.near.radius = +$('radius').value; load(); } };
+
+// ---- Dialog --------------------------------------------------------------
+const dlg = $('dlg');
+$('dx').onclick = () => dlg.close();
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+
+function steps(cur) {
+  const list = (S.quiz.length ? ['Questions'] : []).concat(['Coordonnées', 'Coupon']);
+  $('steps').innerHTML = list.map(s => `<span class="${s === cur ? 'cur' : ''}">${s}</span>`).join('');
+}
+async function open(c) {
+  S.c = c; S.quiz = []; S.answers = {};
+  $('dt').textContent = c.title;
+  $('steps').innerHTML = '';
+  $('db').innerHTML = '<p>Chargement…</p>';
+  if (!dlg.open) dlg.showModal();
+  try { const q = await api(`/campaign/${encodeURIComponent(c.id)}/quiz`); S.quiz = Array.isArray(q) ? q : []; } catch { S.quiz = []; }
+  S.quiz.length ? quizStep() : formStep();
+}
+
+function quizStep(errMsg) {
+  steps('Questions');
+  $('db').innerHTML = `<form id="qf" novalidate>
+    ${S.quiz.map((q, i) => {
+      const a = S.answers[q.id] || {};
+      const opts = Object.entries(q.answers || {});
+      return `<fieldset class="q"><legend><span class="tag">${q.type === 'Survey' ? 'Sondage' : 'Quiz'} · ${i + 1}/${S.quiz.length}</span>${esc(q.question)}</legend>
+        ${q.hint ? `<p class="hint">Indice : ${esc(q.hint)}</p>` : ''}
+        ${opts.map(([k, v]) => `<label class="opt"><input type="radio" name="q${i}" value="${esc(k)}"${String(a.selectedAnswer) === k ? ' checked' : ''}>${esc(v)}</label>`).join('')}
+        ${q.allowFreeText ? `<label class="fld"><span>${opts.length ? 'Ou votre réponse' : 'Votre réponse'}</span><textarea name="t${i}">${esc(a.freeTextAnswer || '')}</textarea></label>` : ''}
+      </fieldset>`;
+    }).join('')}
+    ${errMsg ? `<p class="err" role="alert">${esc(errMsg)}</p>` : ''}
+    <div class="acts"><button class="btn" type="submit">Continuer</button></div>
+  </form>`;
+  $('qf').onsubmit = e => {
+    e.preventDefault();
+    const f = e.target; let missing = 0;
+    S.quiz.forEach((q, i) => {
+      const sel = f.querySelector(`input[name="q${i}"]:checked`);
+      const txt = f.elements['t' + i]?.value.trim() || '';
+      if (!sel && !txt) missing++;
+      S.answers[q.id] = {quizId: q.id, selectedAnswer: sel ? parseInt(sel.value, 10) : null, freeTextAnswer: txt || null};
+    });
+    missing ? quizStep(`Répondez à toutes les questions (${missing} manquante${missing > 1 ? 's' : ''}).`) : formStep();
+  };
+}
+
+function formStep(errMsg) {
+  steps('Coordonnées');
+  let saved = {}; try { saved = JSON.parse(store('cp_me') || '{}') || {}; } catch {}
+  $('db').innerHTML = `<form id="ff" novalidate>
+    <label class="fld"><span>Nom complet</span><input name="name" autocomplete="name" required value="${esc(saved.name)}"></label>
+    <label class="fld"><span>E-mail</span><input name="email" type="email" autocomplete="email" required value="${esc(saved.email)}"></label>
+    <div class="fld"><span>Téléphone</span>
+      <div class="ph2">
+        <select name="dialCode" aria-label="Indicatif">${DIAL.map(([c, n]) => `<option value="${c}"${c === (saved.dialCode || '+33') ? ' selected' : ''}>${n} ${c}</option>`).join('')}</select>
+        <input name="phoneNo" type="tel" autocomplete="tel-national" inputmode="tel" required aria-label="Numéro" value="${esc(saved.phoneNo)}">
+      </div>
+    </div>
+    <p class="err" id="fe" role="alert">${esc(errMsg || '')}</p>
+    <div class="acts">${S.quiz.length ? '<button class="btn ghost" type="button" id="back">Retour</button>' : ''}<button class="btn" type="submit" id="go">Recevoir mon coupon</button></div>
+  </form>`;
+  if ($('back')) $('back').onclick = () => quizStep();
+  $('ff').onsubmit = submit;
+}
+
+async function submit(e) {
+  e.preventDefault();
+  const f = e.target;
+  const me = {
+    name: f.name.value.trim(),
+    email: f.email.value.trim(),
+    dialCode: f.dialCode.value,
+    phoneNo: f.phoneNo.value.replace(/[\s.-]/g, '')
+  };
+  if (!me.name || !/^\S+@\S+\.\S+$/.test(me.email) || me.phoneNo.length < 6) {
+    $('fe').textContent = 'Vérifiez le nom, l\'e-mail et le numéro de téléphone.'; return;
+  }
+  store('cp_me', JSON.stringify(me));
+  $('go').disabled = true; $('go').textContent = 'Envoi…'; $('fe').textContent = '';
+  const id = encodeURIComponent(S.c.id);
+  try {
+    if (S.quiz.length) {
+      const r = await api(`/campaign/${id}/quiz/answers`, Object.assign({}, me, {answers: Object.values(S.answers)}));
+      if (r && r.status && !/success/i.test(r.status)) return result(false, 'Pas cette fois', r.message, true);
+    }
+    const d = await api(`/campaign/${id}/download_voucher`, Object.assign({}, me, {campaignId: S.c.id}));
+    result(!d?.status || /success/i.test(d.status), d?.title || 'Coupon envoyé', d?.message || '');
+  } catch (err) {
+    formStep(err.message);
+  }
+}
+
+function result(ok, title, message, retryQuiz) {
+  steps('Coupon');
+  $('db').innerHTML = `<div class="res">
+    ${ok ? '<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#0b4f8a"/><path d="M19 33l9 9 17-19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+         : '<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#c1121f"/><path d="M22 22l20 20M42 22L22 42" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>'}
+    <h3>${esc(title)}</h3>
+    <p>${esc(message)}</p>
+    <div class="acts" style="justify-content:center">
+      ${retryQuiz ? '<button class="btn ghost" type="button" id="rq">Refaire le quiz</button>' : ''}
+      <button class="btn" type="button" id="done">${ok ? 'Voir les autres offres' : 'Fermer'}</button>
+    </div></div>`;
+  $('done').onclick = () => dlg.close();
+  if ($('rq')) $('rq').onclick = () => { S.answers = {}; quizStep(); };
+}
+
+// ---- Demo data (only used when the API can't be reached and the visitor asks) ----
+function demo(path, body) {
+  const soon = new Date(Date.now() + 30 * 864e5).toISOString();
+  const stores = [{id: 's1', name: 'Boulangerie du Marché', isActive: true}, {id: 's2', name: 'Café Lumière', isActive: true}];
+  const camps = [
+    {id: 'c1', title: '-20 % sur votre petit-déjeuner', description: 'Viennoiserie + boisson chaude à prix doux, tous les matins avant 11 h.', stores, voucherActivationMode: 'Days', voucherActivationDelay: 0, voucherUseWithinAfterDelay: 14, endsAt: soon, voucherUseOnDays: [0,1,2,3,4]},
+    {id: 'c2', title: 'Un dessert offert', description: 'Répondez à deux questions et recevez un dessert offert pour tout menu acheté.', stores: [stores[1]], voucherActivationMode: 'Days', voucherActivationDelay: 1, voucherUseWithinAfterDelay: 7},
+    {id: 'c3', title: 'Week-end gourmand', description: 'Une boîte de macarons offerte dès 25 € d\'achat ce week-end.', stores: [stores[0]], voucherActivationMode: 'DateRange', voucherValidDates: [new Date().toISOString(), soon], voucherDownloadLimit: 200}
+  ];
+  const quiz = {c2: [
+    {id: 'q1', type: 'Quiz', question: 'En quelle année le café a-t-il ouvert ?', answers: {'1': '2012', '2': '2018', '3': '2021'}, hint: 'C\'est écrit sur la vitrine.'},
+    {id: 'q2', type: 'Survey', question: 'Comment nous avez-vous connus ?', answers: {'1': 'Bouche-à-oreille', '2': 'Réseaux sociaux', '3': 'En passant devant'}, allowFreeText: true}
+  ]};
+  return new Promise(res => setTimeout(() => {
+    if (path === '/supported_languages') return res([]);
+    if (path === '/campaigns') return res(camps);
+    const m = path.match(/^\/campaign\/([^/]+)\/(quiz|quiz\/answers|download_voucher)$/);
+    if (m && m[2] === 'quiz') return res(quiz[decodeURIComponent(m[1])] || []);
+    if (m && m[2] === 'quiz/answers') return res({status: 'Success', message: 'Merci pour vos réponses.'});
+    if (m) return res({status: 'Success', title: 'Votre coupon est en route', message: `Nous l'avons envoyé à ${body.email}. Présentez-le en caisse.`});
+    res(null);
+  }, 350));
+}
+
+// ---- Start ---------------------------------------------------------------
+if (S.storeId) {
+  $('fAll').textContent = 'Toutes les boutiques';
+  $('fAll').classList.remove('on');
+  api(`/store/${encodeURIComponent(S.storeId)}`).then(s => { if (s?.name) { $('htitle').textContent = `Les offres de ${s.name}`; $('hsub').textContent = 'Choisissez une offre, laissez vos coordonnées, le coupon vous est envoyé.'; } }).catch(() => {});
+}
+load();
+}
+</script>
+</body>
+</html>
