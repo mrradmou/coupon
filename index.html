@@ -147,6 +147,9 @@ textarea{min-height:84px;resize:vertical}
 .res svg{margin:0 auto 12px;display:block}
 .res h3{font-size:24px;font-weight:800;margin-bottom:8px}
 .res p{margin:0 0 20px;color:var(--mute)}
+.dbg{margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;text-align:left}
+.dbg summary{cursor:pointer;font-weight:600}
+.dbg pre{max-height:260px;overflow:auto;background:var(--fill);border-radius:8px;padding:10px;font-size:12px;white-space:pre-wrap;word-break:break-word}
 </style>
 <dialog id="dlg" aria-labelledby="dt">
   <div class="dh"><h2 id="dt"></h2><button class="x" id="dx" type="button" aria-label="Fermer">×</button></div>
@@ -182,6 +185,10 @@ const safeUrl = u => /^(https?:|data:image\/)/i.test(u || '') ? u : '';
 const fmt = d => { const x = new Date(d); return isNaN(x) ? '' : x.toLocaleDateString('fr-FR', {day:'numeric', month:'long', year:'numeric'}); };
 
 // ---- API -----------------------------------------------------------------
+const DEBUG = qs.has('debug');
+const LOG = [];
+const debugBox = () => DEBUG ? `<details class="dbg" open><summary>Échanges avec l'API</summary><pre>${esc(JSON.stringify(LOG.slice(-4), null, 2))}</pre><button class="btn ghost" type="button" id="cpy">Copier</button></details>` : '';
+const bindDebug = () => { const b = $('cpy'); if (b) b.onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(LOG, null, 2)); b.textContent = 'Copié'; } catch { b.textContent = 'Copie impossible'; } }; };
 class ApiErr extends Error { constructor(m, net) { super(m); this.net = net; } }
 const detail = (d, st) => {
   if (typeof d?.detail === 'string') return d.detail;
@@ -200,6 +207,9 @@ async function api(path, body) {
     });
   } catch { throw new ApiErr("Impossible de joindre l'API (réseau ou CORS).", true); }
   let d = null; try { d = await r.json(); } catch {}
+  LOG.push({at: new Date().toLocaleTimeString('fr-FR'), req: `${body ? 'POST' : 'GET'} ${path}`, lang: S.lang, body: body || null, status: r.status, res: d});
+  if (LOG.length > 8) LOG.shift();
+  console.info('[coupons]', LOG[LOG.length - 1]);
   if (!r.ok) { const e = new ApiErr(detail(d, r.status)); e.status = r.status; throw e; }
   return d;
 }
@@ -374,26 +384,38 @@ async function submit(e) {
   try {
     if (S.quiz.length) {
       const r = await api(`/campaign/${id}/quiz/answers`, Object.assign({}, me, {answers: Object.values(S.answers)}));
-      if (r && r.status && !/success/i.test(r.status)) return result(false, 'Pas cette fois', r.message, true);
+      if (r && r.status && !/success/i.test(r.status)) return quizFailed(r.message);
     }
     const d = await api(`/campaign/${id}/download_voucher`, Object.assign({}, me, {campaignId: S.c.id}));
-    result(!d?.status || /success/i.test(d.status), d?.title || 'Coupon envoyé', d?.message || '');
+    const ok = !d?.status || /success/i.test(d.status);
+    if (!ok && S.quiz.length && QUIZ_RX.test(`${d?.title} ${d?.message}`)) return quizFailed(d.message);
+    result(ok, d?.title || 'Coupon envoyé', d?.message || '');
   } catch (err) {
+    if (S.quiz.length && err.status >= 400 && err.status < 500 && QUIZ_RX.test(err.message)) return quizFailed(err.message);
     formStep(err.message);
+    $('db').insertAdjacentHTML('beforeend', debugBox()); bindDebug();
   }
 }
 
-function result(ok, title, message, retryQuiz) {
+const QUIZ_RX = /quiz|question|answer|réponse/i;
+// Mauvaise(s) réponse(s) : ce coupon est perdu, mais on peut retenter le quiz depuis le début.
+function quizFailed(apiMsg) {
+  result(false, 'Mauvaise réponse',
+    'Ce coupon n\'a pas pu être débloqué : au moins une réponse est incorrecte. Vous pouvez retenter le quiz.',
+    true, apiMsg);
+}
+function result(ok, title, message, retryQuiz, apiMsg) {
   steps('Coupon');
   $('db').innerHTML = `<div class="res">
-    ${ok ? '<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#0b4f8a"/><path d="M19 33l9 9 17-19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-         : '<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#c1121f"/><path d="M22 22l20 20M42 22L22 42" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>'}
+    ${ok ? '<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#f0472b"/><path d="M19 33l9 9 17-19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+         : '<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="var(--fill)"/><path d="M23 23l18 18M41 23L23 41" stroke="var(--mute)" stroke-width="5" stroke-linecap="round"/></svg>'}
     <h3>${esc(title)}</h3>
     <p>${esc(message)}</p>
     <div class="acts" style="justify-content:center">
-      ${retryQuiz ? '<button class="btn ghost" type="button" id="rq">Refaire le quiz</button>' : ''}
-      <button class="btn" type="button" id="done">${ok ? 'Voir les autres offres' : 'Fermer'}</button>
-    </div></div>`;
+      ${retryQuiz ? '<button class="btn ghost" type="button" id="done">Plus tard</button><button class="btn" type="button" id="rq">Retenter le quiz</button>'
+                  : `<button class="btn" type="button" id="done">${ok ? 'Voir les autres offres' : 'Fermer'}</button>`}
+    </div></div>${debugBox()}`;
+  bindDebug();
   $('done').onclick = () => dlg.close();
   if ($('rq')) $('rq').onclick = () => { S.answers = {}; quizStep(); };
 }
