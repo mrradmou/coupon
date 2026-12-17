@@ -51,18 +51,18 @@ button{cursor:pointer}
   <div class="top">
     <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 9a2 2 0 0 1 2-2h22a2 2 0 0 1 2 2v3a4 4 0 0 0 0 8v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a4 4 0 0 0 0-8z" fill="#f0472b"/><path d="M12 9v14" stroke="#fff" stroke-width="2" stroke-dasharray="2 2.5"/></svg>
     <b>Coupons</b>
-    <span class="lang"><select id="lang" aria-label="Langue"></select></span>
+    <span class="lang"><select id="lang"></select></span>
   </div>
   <div class="hero">
     <div>
       <h1 id="htitle">Des offres près de chez vous, <em>en un clic</em></h1>
       <p id="hsub">Choisissez une offre, laissez vos coordonnées, le coupon vous est envoyé.</p>
       <div class="filters">
-        <div class="seg" role="group" aria-label="Filtrer les offres">
+        <div class="seg" role="group" id="seg">
           <button class="on" id="fAll" type="button">Toutes les offres</button>
           <button id="fNear" type="button">Autour de moi</button>
         </div>
-        <select class="rad" id="radius" aria-label="Rayon de recherche" hidden>
+        <select class="rad" id="radius" hidden>
           <option value="5">5 km</option><option value="10">10 km</option><option value="25">25 km</option><option value="50" selected>50 km</option><option value="100">100 km</option>
         </select>
       </div>
@@ -76,7 +76,7 @@ button{cursor:pointer}
         <path d="M44 62h252a10 10 0 0 1 10 10v33a17 17 0 0 0 0 34v33a10 10 0 0 1-10 10H44a10 10 0 0 1-10-10v-33a17 17 0 0 0 0-34V72a10 10 0 0 1 10-10z" fill="#f0472b"/>
         <path d="M226 70v116" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-dasharray="6 7"/>
         <text x="66" y="132" fill="#fff" font-family="Figtree,sans-serif" font-weight="800" font-size="52" letter-spacing="-2">-20%</text>
-        <text x="68" y="160" fill="#fff" fill-opacity=".85" font-family="Figtree,sans-serif" font-weight="600" font-size="15">sur votre commande</text>
+        <text x="68" y="160" fill="#fff" fill-opacity=".85" font-family="Figtree,sans-serif" font-weight="600" font-size="15" id="artLine">sur votre commande</text>
         <circle cx="266" cy="128" r="20" fill="none" stroke="#fff" stroke-width="3"/>
         <path d="M257 128l6 6 12-13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
       </g>
@@ -152,11 +152,12 @@ textarea{min-height:84px;resize:vertical}
 .dbg pre{max-height:260px;overflow:auto;background:var(--fill);border-radius:8px;padding:10px;font-size:12px;white-space:pre-wrap;word-break:break-word}
 </style>
 <dialog id="dlg" aria-labelledby="dt">
-  <div class="dh"><h2 id="dt"></h2><button class="x" id="dx" type="button" aria-label="Fermer">×</button></div>
+  <div class="dh"><h2 id="dt"></h2><button class="x" id="dx" type="button">×</button></div>
   <div class="steps" id="steps"></div>
   <div class="db" id="db"></div>
 </dialog>
 
+<script src="i18n.js"></script>
 <script>
 {
 // ---- Configuration -------------------------------------------------------
@@ -164,17 +165,19 @@ const CFG = {
   api: 'https://nomad.api.inocentumhub.us/api/v1/public',
   platform: 'Web',            // XPlatformOptions : SwaggerUI | Android | iOS | Web | API
   defaultLang: 'fr',
-  // Convention des jours (voucherUseOnDays) : 0 = lundi (convention Python). Changer si besoin.
-  days: ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche']
+  // Convention des jours (voucherUseOnDays) : 0 = lundi (convention Python). Mettre 'sunday' si 0 = dimanche.
+  weekStart: 'monday'
 };
 const LANGS = [['en','English'],['fr','Français'],['de','Deutsch'],['es','Español'],['it','Italiano'],['pt','Português'],['nl','Nederlands'],['da','Dansk'],['sv','Svenska'],['no','Norsk'],['ja','日本語']];
-const DIAL = [['+33','France'],['+32','Belgique'],['+41','Suisse'],['+352','Luxembourg'],['+377','Monaco'],['+44','Royaume-Uni'],['+49','Allemagne'],['+34','Espagne'],['+39','Italie'],['+351','Portugal'],['+31','Pays-Bas'],['+45','Danemark'],['+46','Suède'],['+47','Norvège'],['+1','États-Unis / Canada'],['+212','Maroc'],['+213','Algérie'],['+216','Tunisie'],['+971','Émirats arabes unis'],['+81','Japon']];
+// Indicatif + pays (codes ISO) : le nom du pays s'affiche dans la langue choisie.
+const DIAL = [['+33','FR'],['+32','BE'],['+41','CH'],['+352','LU'],['+377','MC'],['+44','GB'],['+49','DE'],['+34','ES'],['+39','IT'],['+351','PT'],['+31','NL'],['+45','DK'],['+46','SE'],['+47','NO'],['+1','US','CA'],['+212','MA'],['+213','DZ'],['+216','TN'],['+971','AE'],['+81','JP']];
 
 // ---- State ---------------------------------------------------------------
 const qs = new URLSearchParams(location.search);
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
 const S = {
-  lang: qs.get('lang') || store('cp_lang') || CFG.defaultLang,
+  lang: [qs.get('lang'), store('cp_lang'), (navigator.language || '').slice(0, 2).replace('nb', 'no'), CFG.defaultLang].find(l => l && window.I18N[l]) || 'fr',
+  storeName: null,
   storeId: qs.get('store'),
   openId: qs.get('campaign'),
   near: null, demo: false, campaigns: [], c: null, quiz: [], answers: {}
@@ -182,7 +185,12 @@ const S = {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const safeUrl = u => /^(https?:|data:image\/)/i.test(u || '') ? u : '';
-const fmt = d => { const x = new Date(d); return isNaN(x) ? '' : x.toLocaleDateString('fr-FR', {day:'numeric', month:'long', year:'numeric'}); };
+const loc = () => ({no: 'nb'})[S.lang] || S.lang;
+const t = (k, v = {}) => String((window.I18N[S.lang] || window.I18N.en)[k] ?? window.I18N.en[k] ?? k).replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');
+const days = n => t(n === 1 ? 'day1' : 'dayN', {n});
+const fmt = d => { const x = new Date(d); return isNaN(x) ? '' : x.toLocaleDateString(loc(), {day: 'numeric', month: 'long', year: 'numeric'}); };
+const weekday = i => { const base = CFG.weekStart === 'sunday' ? 7 : 1; return new Date(2024, 0, base + i).toLocaleDateString(loc(), {weekday: 'long'}); }; // 1er janv. 2024 = lundi
+const region = c => { try { return new Intl.DisplayNames([loc()], {type: 'region'}).of(c); } catch { return c; } };
 
 // ---- API -----------------------------------------------------------------
 const DEBUG = qs.has('debug');
@@ -194,7 +202,7 @@ const detail = (d, st) => {
   if (typeof d?.detail === 'string') return d.detail;
   if (Array.isArray(d?.detail)) return d.detail.map(e => `${(e.loc || []).slice(-1)[0] ?? ''} : ${e.msg}`).join(' · ');
   if (d?.message) return d.message;
-  return `Erreur ${st}`;
+  return t('err', {n: st});
 };
 async function api(path, body) {
   if (S.demo) return demo(path, body);
@@ -205,7 +213,7 @@ async function api(path, body) {
       headers: Object.assign({'x-platform': CFG.platform, 'lang': S.lang}, body ? {'Content-Type': 'application/json'} : {}),
       body: body ? JSON.stringify(body) : undefined
     });
-  } catch { throw new ApiErr("Impossible de joindre l'API (réseau ou CORS).", true); }
+  } catch { throw new ApiErr(t('netErr'), true); }
   let d = null; try { d = await r.json(); } catch {}
   LOG.push({at: new Date().toLocaleTimeString('fr-FR'), req: `${body ? 'POST' : 'GET'} ${path}`, lang: S.lang, body: body || null, status: r.status, res: d});
   if (LOG.length > 8) LOG.shift();
@@ -220,7 +228,25 @@ function fillLangs(list) {
 }
 fillLangs(LANGS);
 api('/supported_languages').then(l => { if (Array.isArray(l) && l.length) fillLangs(l.map(x => [x.code, x.nativeName || x.name])); }).catch(() => {});
-$('lang').addEventListener('change', e => { S.lang = e.target.value; store('cp_lang', S.lang); load(); });
+function applyStatic() {
+  document.documentElement.lang = S.lang;
+  $('lang').setAttribute('aria-label', t('lang'));
+  if (S.storeName) $('htitle').textContent = t('heroStore', {name: S.storeName});
+  else $('htitle').innerHTML = `${esc(t('heroA'))} <em>${esc(t('heroB'))}</em>`;
+  $('hsub').textContent = t('heroSub');
+  $('seg').setAttribute('aria-label', t('filter'));
+  $('fAll').textContent = t(S.storeId ? 'allStores' : 'all');
+  $('fNear').textContent = t('near');
+  $('radius').setAttribute('aria-label', t('radius'));
+  $('artLine').textContent = t('artLine');
+  $('dx').setAttribute('aria-label', t('close'));
+  const demo = document.querySelector('.demo'); if (demo) demo.textContent = t('demoBadge');
+}
+$('lang').addEventListener('change', e => {
+  if (!window.I18N[e.target.value]) console.warn('[coupons] pas de traduction pour', e.target.value);
+  S.lang = e.target.value; store('cp_lang', S.lang); applyStatic(); load();
+});
+applyStatic();
 
 // ---- Campaign rules ------------------------------------------------------
 function rules(c) {
@@ -229,16 +255,16 @@ function rules(c) {
   const dates = c.voucherValidDates || [];
   if (m === 'Days') {
     const d = c.voucherActivationDelay || 0;
-    r.push(d > 0 ? `Activable ${d} jour${d > 1 ? 's' : ''} après réception` : 'Utilisable dès réception');
-    if (c.voucherUseWithinAfterDelay) r.push(`Valable ${c.voucherUseWithinAfterDelay} jour${c.voucherUseWithinAfterDelay > 1 ? 's' : ''}`);
+    r.push(d > 0 ? t('activeAfter', {d: days(d)}) : t('readyNow'));
+    if (c.voucherUseWithinAfterDelay) r.push(t('validFor', {d: days(c.voucherUseWithinAfterDelay)}));
   } else if (m === 'Dates' && dates.length) {
-    r.push('Valable le ' + dates.slice(0, 3).map(fmt).join(', ') + (dates.length > 3 ? '…' : ''));
+    r.push(t('validOn', {x: dates.slice(0, 3).map(fmt).join(', ') + (dates.length > 3 ? '…' : '')}));
   } else if (m === 'DateRange' && dates.length) {
-    r.push(`Valable du ${fmt(dates[0])}${dates[1] ? ' au ' + fmt(dates[1]) : ''}`);
+    r.push(dates[1] ? t('validRange', {a: fmt(dates[0]), b: fmt(dates[1])}) : t('validFrom', {a: fmt(dates[0])}));
   }
-  if (c.voucherUseOnDays?.length && c.voucherUseOnDays.length < 7) r.push('Uniquement le ' + c.voucherUseOnDays.map(i => CFG.days[i] ?? i).join(', '));
-  if (c.endsAt) r.push(`Offre jusqu'au ${fmt(c.endsAt)}`);
-  if (c.voucherDownloadLimit) r.push(`Limité à ${c.voucherDownloadLimit} coupons`);
+  if (c.voucherUseOnDays?.length && c.voucherUseOnDays.length < 7) r.push(t('onlyOn', {x: c.voucherUseOnDays.map(weekday).join(', ')}));
+  if (c.endsAt) r.push(t('until', {x: fmt(c.endsAt)}));
+  if (c.voucherDownloadLimit) r.push(t('limit', {n: c.voucherDownloadLimit}));
   return r;
 }
 
@@ -254,7 +280,7 @@ function card(c) {
       ${stores.length ? `<div class="st">${stores.slice(0, 4).map(s => `<span>${safeUrl(s.logo) ? `<img src="${esc(safeUrl(s.logo))}" alt="">` : '<i></i>'}${esc(s.name)}</span>`).join('')}${stores.length > 4 ? `<span>+${stores.length - 4}</span>` : ''}</div>` : ''}
       <ul class="rl">${rules(c).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
     </div>
-    <div class="ft"><button class="btn" type="button" data-id="${esc(c.id)}">Obtenir mon coupon</button></div>
+    <div class="ft"><button class="btn" type="button" data-id="${esc(c.id)}">${esc(t('cta'))}</button></div>
   </article>`;
 }
 function note(html) { $('msg').innerHTML = html ? `<div class="state"><p style="margin:0">${html}</p></div>` : ''; }
@@ -269,14 +295,14 @@ async function load() {
   try {
     S.campaigns = await api('/campaigns', body) || [];
     $('list').innerHTML = S.campaigns.length ? S.campaigns.map(card).join('')
-      : stateBox('Aucune offre pour le moment', S.near ? 'Rien dans ce rayon : essayez une distance plus grande.' : 'Revenez bientôt, de nouvelles offres arrivent régulièrement.', '');
+      : stateBox(t('emptyT'), t(S.near ? 'emptyNear' : 'emptyAll'), '');
     if (S.openId) { const c = S.campaigns.find(x => x.id === S.openId); S.openId = null; if (c) open(c); }
   } catch (e) {
     $('list').innerHTML = '';
-    $('msg').innerHTML = stateBox("Les offres n'ont pas pu être chargées", e.message,
-      `<button class="btn" type="button" id="retry">Réessayer</button>${e.net ? '<button class="btn ghost" type="button" id="godemo">Voir un exemple</button>' : ''}`);
+    $('msg').innerHTML = stateBox(t('loadErr'), e.message,
+      `<button class="btn" type="button" id="retry">${esc(t('retry'))}</button>${e.net ? `<button class="btn ghost" type="button" id="godemo">${esc(t('seeDemo'))}</button>` : ''}`);
     $('retry').onclick = load;
-    if ($('godemo')) $('godemo').onclick = () => { S.demo = true; $('msg').insertAdjacentHTML('afterend', '<p class="demo">Mode démo · données d\'exemple, rien n\'est envoyé</p>'); load(); };
+    if ($('godemo')) $('godemo').onclick = () => { S.demo = true; $('msg').insertAdjacentHTML('afterend', `<p class="demo">${esc(t('demoBadge'))}</p>`); load(); };
   }
 }
 $('list').addEventListener('click', e => {
@@ -290,13 +316,13 @@ function setFilter(near) {
 }
 $('fAll').onclick = () => { S.near = null; S.storeId = null; setFilter(false); load(); };
 $('fNear').onclick = () => {
-  if (!navigator.geolocation) return note('<p>La géolocalisation n\'est pas disponible sur cet appareil.</p>');
+  if (!navigator.geolocation) return note(esc(t('noGeo')));
   $('fNear').disabled = true;
   navigator.geolocation.getCurrentPosition(p => {
     $('fNear').disabled = false;
     S.storeId = null; S.near = {lat: p.coords.latitude, lng: p.coords.longitude, radius: +$('radius').value};
     setFilter(true); load();
-  }, () => { $('fNear').disabled = false; note('<p>Position refusée ou indisponible. Autorisez la localisation pour voir les offres proches.</p>'); }, {timeout: 10000});
+  }, () => { $('fNear').disabled = false; note(esc(t('geoDenied'))); }, {timeout: 10000});
 };
 $('radius').onchange = () => { if (S.near) { S.near.radius = +$('radius').value; load(); } };
 
@@ -306,33 +332,33 @@ $('dx').onclick = () => dlg.close();
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 
 function steps(cur) {
-  const list = (S.quiz.length ? ['Questions'] : []).concat(['Coordonnées', 'Coupon']);
-  $('steps').innerHTML = list.map(s => `<span class="${s === cur ? 'cur' : ''}">${s}</span>`).join('');
+  const list = (S.quiz.length ? ['stQ'] : []).concat(['stC', 'stV']);
+  $('steps').innerHTML = list.map(s => `<span class="${s === cur ? 'cur' : ''}">${esc(t(s))}</span>`).join('');
 }
 async function open(c) {
   S.c = c; S.quiz = []; S.answers = {};
   $('dt').textContent = c.title;
   $('steps').innerHTML = '';
-  $('db').innerHTML = '<p>Chargement…</p>';
+  $('db').innerHTML = `<p>${esc(t('loading'))}</p>`;
   if (!dlg.open) dlg.showModal();
   try { const q = await api(`/campaign/${encodeURIComponent(c.id)}/quiz`); S.quiz = Array.isArray(q) ? q : []; } catch { S.quiz = []; }
   S.quiz.length ? quizStep() : formStep();
 }
 
 function quizStep(errMsg) {
-  steps('Questions');
+  steps('stQ');
   $('db').innerHTML = `<form id="qf" novalidate>
     ${S.quiz.map((q, i) => {
       const a = S.answers[q.id] || {};
       const opts = Object.entries(q.answers || {});
-      return `<fieldset class="q"><legend><span class="tag">${q.type === 'Survey' ? 'Sondage' : 'Quiz'} · ${i + 1}/${S.quiz.length}</span>${esc(q.question)}</legend>
-        ${q.hint ? `<p class="hint">Indice : ${esc(q.hint)}</p>` : ''}
+      return `<fieldset class="q"><legend><span class="tag">${esc(t(q.type === 'Survey' ? 'tagSurvey' : 'tagQuiz'))} · ${i + 1}/${S.quiz.length}</span>${esc(q.question)}</legend>
+        ${q.hint ? `<p class="hint">${esc(t('hint', {x: q.hint}))}</p>` : ''}
         ${opts.map(([k, v]) => `<label class="opt"><input type="radio" name="q${i}" value="${esc(k)}"${String(a.selectedAnswer) === k ? ' checked' : ''}>${esc(v)}</label>`).join('')}
-        ${q.allowFreeText ? `<label class="fld"><span>${opts.length ? 'Ou votre réponse' : 'Votre réponse'}</span><textarea name="t${i}">${esc(a.freeTextAnswer || '')}</textarea></label>` : ''}
+        ${q.allowFreeText ? `<label class="fld"><span>${esc(t(opts.length ? 'orAnswer' : 'yourAnswer'))}</span><textarea name="t${i}">${esc(a.freeTextAnswer || '')}</textarea></label>` : ''}
       </fieldset>`;
     }).join('')}
     ${errMsg ? `<p class="err" role="alert">${esc(errMsg)}</p>` : ''}
-    <div class="acts"><button class="btn" type="submit">Continuer</button></div>
+    <div class="acts"><button class="btn" type="submit">${esc(t('next'))}</button></div>
   </form>`;
   $('qf').onsubmit = e => {
     e.preventDefault();
@@ -343,24 +369,24 @@ function quizStep(errMsg) {
       if (!sel && !txt) missing++;
       S.answers[q.id] = {quizId: q.id, selectedAnswer: sel ? parseInt(sel.value, 10) : null, freeTextAnswer: txt || null};
     });
-    missing ? quizStep(`Répondez à toutes les questions (${missing} manquante${missing > 1 ? 's' : ''}).`) : formStep();
+    missing ? quizStep(t(missing === 1 ? 'missing1' : 'missingN', {n: missing})) : formStep();
   };
 }
 
 function formStep(errMsg) {
-  steps('Coordonnées');
+  steps('stC');
   let saved = {}; try { saved = JSON.parse(store('cp_me') || '{}') || {}; } catch {}
   $('db').innerHTML = `<form id="ff" novalidate>
-    <label class="fld"><span>Nom complet</span><input name="name" autocomplete="name" required value="${esc(saved.name)}"></label>
-    <label class="fld"><span>E-mail</span><input name="email" type="email" autocomplete="email" required value="${esc(saved.email)}"></label>
-    <div class="fld"><span>Téléphone</span>
+    <label class="fld"><span>${esc(t('name'))}</span><input name="name" autocomplete="name" required value="${esc(saved.name)}"></label>
+    <label class="fld"><span>${esc(t('email'))}</span><input name="email" type="email" autocomplete="email" required value="${esc(saved.email)}"></label>
+    <div class="fld"><span>${esc(t('phone'))}</span>
       <div class="ph2">
-        <select name="dialCode" aria-label="Indicatif">${DIAL.map(([c, n]) => `<option value="${c}"${c === (saved.dialCode || '+33') ? ' selected' : ''}>${n} ${c}</option>`).join('')}</select>
-        <input name="phoneNo" type="tel" autocomplete="tel-national" inputmode="tel" required aria-label="Numéro" value="${esc(saved.phoneNo)}">
+        <select name="dialCode" aria-label="${esc(t('dial'))}">${DIAL.map(([c, ...r]) => `<option value="${c}"${c === (saved.dialCode || '+33') ? ' selected' : ''}>${esc(r.map(region).join(' / '))} ${c}</option>`).join('')}</select>
+        <input name="phoneNo" type="tel" autocomplete="tel-national" inputmode="tel" required aria-label="${esc(t('number'))}" value="${esc(saved.phoneNo)}">
       </div>
     </div>
     <p class="err" id="fe" role="alert">${esc(errMsg || '')}</p>
-    <div class="acts">${S.quiz.length ? '<button class="btn ghost" type="button" id="back">Retour</button>' : ''}<button class="btn" type="submit" id="go">Recevoir mon coupon</button></div>
+    <div class="acts">${S.quiz.length ? `<button class="btn ghost" type="button" id="back">${esc(t('back'))}</button>` : ''}<button class="btn" type="submit" id="go">${esc(t('submit'))}</button></div>
   </form>`;
   if ($('back')) $('back').onclick = () => quizStep();
   $('ff').onsubmit = submit;
@@ -376,10 +402,10 @@ async function submit(e) {
     phoneNo: f.phoneNo.value.replace(/[\s.-]/g, '')
   };
   if (!me.name || !/^\S+@\S+\.\S+$/.test(me.email) || me.phoneNo.length < 6) {
-    $('fe').textContent = 'Vérifiez le nom, l\'e-mail et le numéro de téléphone.'; return;
+    $('fe').textContent = t('checkForm'); return;
   }
   store('cp_me', JSON.stringify(me));
-  $('go').disabled = true; $('go').textContent = 'Envoi…'; $('fe').textContent = '';
+  $('go').disabled = true; $('go').textContent = t('sending'); $('fe').textContent = '';
   const id = encodeURIComponent(S.c.id);
   try {
     if (S.quiz.length) {
@@ -389,7 +415,7 @@ async function submit(e) {
     const d = await api(`/campaign/${id}/download_voucher`, Object.assign({}, me, {campaignId: S.c.id}));
     const ok = !d?.status || /success/i.test(d.status);
     if (!ok && S.quiz.length && QUIZ_RX.test(`${d?.title} ${d?.message}`)) return quizFailed(d.message);
-    result(ok, d?.title || 'Coupon envoyé', d?.message || '');
+    result(ok, d?.title || t('sentT'), d?.message || '');
   } catch (err) {
     if (S.quiz.length && err.status >= 400 && err.status < 500 && QUIZ_RX.test(err.message)) return quizFailed(err.message);
     formStep(err.message);
@@ -400,20 +426,18 @@ async function submit(e) {
 const QUIZ_RX = /quiz|question|answer|réponse/i;
 // Mauvaise(s) réponse(s) : ce coupon est perdu, mais on peut retenter le quiz depuis le début.
 function quizFailed(apiMsg) {
-  result(false, 'Mauvaise réponse',
-    'Ce coupon n\'a pas pu être débloqué : au moins une réponse est incorrecte. Vous pouvez retenter le quiz.',
-    true, apiMsg);
+  result(false, t('wrongT'), t('wrongM'), true, apiMsg);
 }
 function result(ok, title, message, retryQuiz, apiMsg) {
-  steps('Coupon');
+  steps('stV');
   $('db').innerHTML = `<div class="res">
     ${ok ? '<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#f0472b"/><path d="M19 33l9 9 17-19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
          : '<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="var(--fill)"/><path d="M23 23l18 18M41 23L23 41" stroke="var(--mute)" stroke-width="5" stroke-linecap="round"/></svg>'}
     <h3>${esc(title)}</h3>
     <p>${esc(message)}</p>
     <div class="acts" style="justify-content:center">
-      ${retryQuiz ? '<button class="btn ghost" type="button" id="done">Plus tard</button><button class="btn" type="button" id="rq">Retenter le quiz</button>'
-                  : `<button class="btn" type="button" id="done">${ok ? 'Voir les autres offres' : 'Fermer'}</button>`}
+      ${retryQuiz ? `<button class="btn ghost" type="button" id="done">${esc(t('later'))}</button><button class="btn" type="button" id="rq">${esc(t('retryQuiz'))}</button>`
+                  : `<button class="btn" type="button" id="done">${esc(t(ok ? 'seeOthers' : 'close'))}</button>`}
     </div></div>${debugBox()}`;
   bindDebug();
   $('done').onclick = () => dlg.close();
@@ -446,9 +470,8 @@ function demo(path, body) {
 
 // ---- Start ---------------------------------------------------------------
 if (S.storeId) {
-  $('fAll').textContent = 'Toutes les boutiques';
   $('fAll').classList.remove('on');
-  api(`/store/${encodeURIComponent(S.storeId)}`).then(s => { if (s?.name) { $('htitle').textContent = `Les offres de ${s.name}`; $('hsub').textContent = 'Choisissez une offre, laissez vos coordonnées, le coupon vous est envoyé.'; } }).catch(() => {});
+  api(`/store/${encodeURIComponent(S.storeId)}`).then(s => { if (s?.name) { S.storeName = s.name; applyStatic(); } }).catch(() => {});
 }
 load();
 }
