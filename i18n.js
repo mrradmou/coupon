@@ -19,7 +19,8 @@ window.I18N = {
     name: 'Nom complet', email: 'E-mail', phone: 'Téléphone', dial: 'Indicatif', number: 'Numéro',
     checkForm: "Vérifiez le nom, l'e-mail et le numéro de téléphone.", back: 'Retour', submit: 'Recevoir mon coupon', sending: 'Envoi…',
     sentT: 'Coupon envoyé', wrongT: 'Mauvaise réponse', wrongM: "Ce coupon n'a pas pu être débloqué : au moins une réponse est incorrecte. Vous pouvez retenter le quiz.",
-    later: 'Plus tard', retryQuiz: 'Retenter le quiz', seeOthers: 'Voir les autres offres', err: 'Erreur {n}'
+    later: 'Plus tard', retryQuiz: 'Retenter le quiz', seeOthers: 'Voir les autres offres', storeOffers: 'Offres en cours dans cette boutique', directions: 'Itinéraire', away: 'à {x}', noAddress: 'Adresse non communiquée', seeStore: 'Voir la boutique {name}',
+    err: 'Erreur {n}'
   },
   en: {
     lang: 'Language', heroA: 'Deals near you,', heroB: 'in one click',
@@ -39,7 +40,8 @@ window.I18N = {
     name: 'Full name', email: 'Email', phone: 'Phone', dial: 'Country code', number: 'Number',
     checkForm: 'Check your name, email and phone number.', back: 'Back', submit: 'Get my coupon', sending: 'Sending…',
     sentT: 'Coupon sent', wrongT: 'Wrong answer', wrongM: "This coupon couldn't be unlocked: at least one answer is wrong. You can take the quiz again.",
-    later: 'Later', retryQuiz: 'Retake the quiz', seeOthers: 'See other offers', err: 'Error {n}'
+    later: 'Later', retryQuiz: 'Retake the quiz', seeOthers: 'See other offers', storeOffers: 'Current offers at this shop', directions: 'Directions', away: '{x} away', noAddress: 'Address not provided', seeStore: 'See shop {name}',
+    err: 'Error {n}'
   },
   de: {
     lang: 'Sprache', heroA: 'Angebote in Ihrer Nähe,', heroB: 'mit einem Klick',
@@ -59,7 +61,8 @@ window.I18N = {
     name: 'Vollständiger Name', email: 'E-Mail', phone: 'Telefon', dial: 'Ländervorwahl', number: 'Nummer',
     checkForm: 'Prüfen Sie Name, E-Mail und Telefonnummer.', back: 'Zurück', submit: 'Gutschein erhalten', sending: 'Wird gesendet…',
     sentT: 'Gutschein gesendet', wrongT: 'Falsche Antwort', wrongM: 'Dieser Gutschein konnte nicht freigeschaltet werden: Mindestens eine Antwort ist falsch. Sie können das Quiz erneut machen.',
-    later: 'Später', retryQuiz: 'Quiz wiederholen', seeOthers: 'Weitere Angebote', err: 'Fehler {n}'
+    later: 'Später', retryQuiz: 'Quiz wiederholen', seeOthers: 'Weitere Angebote', storeOffers: 'Aktuelle Angebote in diesem Geschäft', directions: 'Route', away: '{x} entfernt', noAddress: 'Keine Adresse angegeben', seeStore: 'Geschäft {name} ansehen',
+    err: 'Fehler {n}'
   },
   es: {
     lang: 'Idioma', heroA: 'Ofertas cerca de ti,', heroB: 'con un clic',
@@ -79,7 +82,8 @@ window.I18N = {
     name: 'Nombre completo', email: 'Correo electrónico', phone: 'Teléfono', dial: 'Prefijo', number: 'Número',
     checkForm: 'Revisa el nombre, el correo y el número de teléfono.', back: 'Volver', submit: 'Recibir mi cupón', sending: 'Enviando…',
     sentT: 'Cupón enviado', wrongT: 'Respuesta incorrecta', wrongM: 'No se pudo desbloquear este cupón: al menos una respuesta es incorrecta. Puedes volver a intentar el quiz.',
-    later: 'Más tarde', retryQuiz: 'Repetir el quiz', seeOthers: 'Ver otras ofertas', err: 'Error {n}'
+    later: 'Más tarde', retryQuiz: 'Repetir el quiz', seeOthers: 'Ver otras ofertas', storeOffers: 'Ofertas actuales en esta tienda', directions: 'Cómo llegar', away: 'a {x}', noAddress: 'Dirección no indicada', seeStore: 'Ver la tienda {name}',
+    err: 'Error {n}'
   },
   it: {
     lang: 'Lingua', heroA: 'Offerte vicino a te,', heroB: 'con un clic',
@@ -99,7 +103,8 @@ window.I18N = {
     name: 'Nome e cognome', email: 'E-mail', phone: 'Telefono', dial: 'Prefisso', number: 'Numero',
     checkForm: 'Controlla nome, e-mail e numero di telefono.', back: 'Indietro', submit: 'Ricevi il coupon', sending: 'Invio…',
     sentT: 'Coupon inviato', wrongT: 'Risposta sbagliata', wrongM: 'Non è stato possibile sbloccare questo coupon: almeno una risposta è sbagliata. Puoi rifare il quiz.',
-    later: 'Più tardi', retryQuiz: 'Rifai il quiz', seeOthers: 'Vedi altre offerte', err: 'Errore {n}'
+    later: 'Più tardi', retryQuiz: 'Rifai il quiz', seeOthers: 'Vedi altre offerte', storeOffers: 'Offerte in corso in questo negozio', directions: 'Indicazioni', away: 'a {x}', noAddress: 'Indirizzo non indicato', seeStore: 'Vedi il negozio {name}',
+    err: 'Errore {n}'
   },
   pt: {
     lang: 'Idioma', heroA: 'Ofertas perto de si,', heroB: 'num clique',
@@ -119,7 +124,8 @@ window.I18N = {
     name: 'Nome completo', email: 'E-mail', phone: 'Telefone', dial: 'Indicativo', number: 'Número',
     checkForm: 'Verifique o nome, o e-mail e o número de telefone.', back: 'Voltar', submit: 'Receber o meu cupão', sending: 'A enviar…',
     sentT: 'Cupão enviado', wrongT: 'Resposta errada', wrongM: 'Não foi possível desbloquear este cupão: pelo menos uma resposta está errada. Pode repetir o quiz.',
-    later: 'Mais tarde', retryQuiz: 'Repetir o quiz', seeOthers: 'Ver outras ofertas', err: 'Erro {n}'
+    later: 'Mais tarde', retryQuiz: 'Repetir o quiz', seeOthers: 'Ver outras ofertas', storeOffers: 'Ofertas atuais nesta loja', directions: 'Direções', away: 'a {x}', noAddress: 'Morada não indicada', seeStore: 'Ver a loja {name}',
+    err: 'Erro {n}'
   },
   nl: {
     lang: 'Taal', heroA: 'Aanbiedingen bij jou in de buurt,', heroB: 'met één klik',
@@ -139,7 +145,8 @@ window.I18N = {
     name: 'Volledige naam', email: 'E-mail', phone: 'Telefoon', dial: 'Landcode', number: 'Nummer',
     checkForm: 'Controleer je naam, e-mailadres en telefoonnummer.', back: 'Terug', submit: 'Coupon ontvangen', sending: 'Verzenden…',
     sentT: 'Coupon verzonden', wrongT: 'Fout antwoord', wrongM: 'Deze coupon kon niet worden ontgrendeld: minstens één antwoord is fout. Je kunt de quiz opnieuw doen.',
-    later: 'Later', retryQuiz: 'Quiz opnieuw doen', seeOthers: 'Andere aanbiedingen bekijken', err: 'Fout {n}'
+    later: 'Later', retryQuiz: 'Quiz opnieuw doen', seeOthers: 'Andere aanbiedingen bekijken', storeOffers: 'Actuele aanbiedingen in deze winkel', directions: 'Route', away: 'op {x}', noAddress: 'Geen adres opgegeven', seeStore: 'Winkel {name} bekijken',
+    err: 'Fout {n}'
   },
   da: {
     lang: 'Sprog', heroA: 'Tilbud i nærheden,', heroB: 'med ét klik',
@@ -159,7 +166,8 @@ window.I18N = {
     name: 'Fulde navn', email: 'E-mail', phone: 'Telefon', dial: 'Landekode', number: 'Nummer',
     checkForm: 'Tjek navn, e-mail og telefonnummer.', back: 'Tilbage', submit: 'Få min kupon', sending: 'Sender…',
     sentT: 'Kupon sendt', wrongT: 'Forkert svar', wrongM: 'Kuponen kunne ikke låses op: mindst ét svar er forkert. Du kan tage quizzen igen.',
-    later: 'Senere', retryQuiz: 'Tag quizzen igen', seeOthers: 'Se andre tilbud', err: 'Fejl {n}'
+    later: 'Senere', retryQuiz: 'Tag quizzen igen', seeOthers: 'Se andre tilbud', storeOffers: 'Aktuelle tilbud i denne butik', directions: 'Rutevejledning', away: '{x} væk', noAddress: 'Ingen adresse oplyst', seeStore: 'Se butikken {name}',
+    err: 'Fejl {n}'
   },
   sv: {
     lang: 'Språk', heroA: 'Erbjudanden nära dig,', heroB: 'med ett klick',
@@ -179,7 +187,8 @@ window.I18N = {
     name: 'Fullständigt namn', email: 'E-post', phone: 'Telefon', dial: 'Landsnummer', number: 'Nummer',
     checkForm: 'Kontrollera namn, e-post och telefonnummer.', back: 'Tillbaka', submit: 'Få min kupong', sending: 'Skickar…',
     sentT: 'Kupong skickad', wrongT: 'Fel svar', wrongM: 'Kupongen kunde inte låsas upp: minst ett svar är fel. Du kan göra quizet igen.',
-    later: 'Senare', retryQuiz: 'Gör quizet igen', seeOthers: 'Se andra erbjudanden', err: 'Fel {n}'
+    later: 'Senare', retryQuiz: 'Gör quizet igen', seeOthers: 'Se andra erbjudanden', storeOffers: 'Aktuella erbjudanden i den här butiken', directions: 'Vägbeskrivning', away: '{x} bort', noAddress: 'Ingen adress angiven', seeStore: 'Visa butiken {name}',
+    err: 'Fel {n}'
   },
   no: {
     lang: 'Språk', heroA: 'Tilbud i nærheten,', heroB: 'med ett klikk',
@@ -199,7 +208,8 @@ window.I18N = {
     name: 'Fullt navn', email: 'E-post', phone: 'Telefon', dial: 'Landskode', number: 'Nummer',
     checkForm: 'Sjekk navn, e-post og telefonnummer.', back: 'Tilbake', submit: 'Få kupongen min', sending: 'Sender…',
     sentT: 'Kupong sendt', wrongT: 'Feil svar', wrongM: 'Kupongen kunne ikke låses opp: minst ett svar er feil. Du kan ta quizen på nytt.',
-    later: 'Senere', retryQuiz: 'Ta quizen på nytt', seeOthers: 'Se andre tilbud', err: 'Feil {n}'
+    later: 'Senere', retryQuiz: 'Ta quizen på nytt', seeOthers: 'Se andre tilbud', storeOffers: 'Aktuelle tilbud i denne butikken', directions: 'Veibeskrivelse', away: '{x} unna', noAddress: 'Ingen adresse oppgitt', seeStore: 'Se butikken {name}',
+    err: 'Feil {n}'
   },
   ja: {
     lang: '言語', heroA: '近くのお得なクーポンを、', heroB: 'ワンクリックで',
@@ -219,6 +229,7 @@ window.I18N = {
     name: '氏名', email: 'メールアドレス', phone: '電話番号', dial: '国番号', number: '番号',
     checkForm: '氏名、メールアドレス、電話番号をご確認ください。', back: '戻る', submit: 'クーポンを受け取る', sending: '送信中…',
     sentT: 'クーポンを送信しました', wrongT: '不正解です', wrongM: '少なくとも1問が不正解のため、このクーポンは獲得できませんでした。クイズに再挑戦できます。',
-    later: 'あとで', retryQuiz: 'クイズに再挑戦', seeOthers: 'ほかのオファーを見る', err: 'エラー {n}'
+    later: 'あとで', retryQuiz: 'クイズに再挑戦', seeOthers: 'ほかのオファーを見る', storeOffers: 'この店舗の開催中のオファー', directions: '経路', away: 'ここから{x}', noAddress: '住所は未登録です', seeStore: '{name}の店舗情報',
+    err: 'エラー {n}'
   }
 };

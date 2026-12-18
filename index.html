@@ -99,8 +99,11 @@ main{padding-block:8px 64px}
 .tk h3{font-size:20px;font-weight:800}
 .tk .ds{margin:0;color:var(--mute);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .st{display:flex;flex-wrap:wrap;gap:6px}
-.st span{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;background:var(--fill);border-radius:999px;padding:3px 10px 3px 3px}
-.st img,.st i{width:22px;height:22px;border-radius:50%;object-fit:cover;background:var(--line);display:inline-block}
+.st button{font:inherit;border:0;cursor:pointer;color:inherit;transition:background .15s}
+.st button:hover{background:var(--soft)}
+.st small{color:var(--mute);font-size:12px}
+.st span,.st button{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;background:var(--fill);border-radius:999px;padding:3px 10px 3px 3px}
+.st button img,.st button i,.st img,.st i{width:22px;height:22px;border-radius:50%;object-fit:cover;background:var(--line);display:inline-block}
 .rl{list-style:none;margin:2px 0 0;padding:0;font-size:14px;color:var(--mute);display:grid;gap:3px}
 .rl li{padding-left:22px;background:no-repeat 0 .3em/14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' fill='none' stroke='%23f0472b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 .tk .ft{position:relative;border-top:2px dashed var(--line);padding:14px 18px 18px}
@@ -150,6 +153,16 @@ textarea{min-height:84px;resize:vertical}
 .res svg{margin:0 auto 12px;display:block}
 .res h3{font-size:24px;font-weight:800;margin-bottom:8px}
 .res p{margin:0 0 20px;color:var(--mute)}
+.shop{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+.shop img,.shop i{width:64px;height:64px;border-radius:16px;object-fit:cover;background:var(--fill);flex:none;display:block}
+.shop address{font-style:normal;color:var(--mute);line-height:1.45}
+.shop b{display:block;color:var(--ink);font-size:15px;margin-top:4px}
+a.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.sh h3{font-size:16px;font-weight:700;margin:22px 0 10px}
+.ofr{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;text-align:left;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:8px 14px;margin-bottom:8px;font-weight:600}
+.ofr:hover{border-color:var(--acc)}
+.ofr span{flex:1}
+.ofr em{font-style:normal;font-size:12px;font-weight:600;background:#15171c;color:#fff;border-radius:999px;padding:2px 9px}
 .dbg{margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;text-align:left}
 .dbg summary{cursor:pointer;font-weight:600}
 .dbg pre{max-height:260px;overflow:auto;background:var(--fill);border-radius:8px;padding:10px;font-size:12px;white-space:pre-wrap;word-break:break-word}
@@ -184,7 +197,9 @@ const S = {
   storeId: qs.get('store'),
   openId: qs.get('campaign'),
   near: null, demo: false, campaigns: [], c: null, quiz: [], answers: {},
-  quizzes: {}  // id de campagne -> questions (rempli au chargement de la liste)
+  quizzes: {},  // id de campagne -> questions (rempli au chargement de la liste)
+  shops: {},    // id de boutique -> {address, ...} via /public/stores
+  pos: null     // position du visiteur, si « Autour de moi » est actif
 };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -272,6 +287,54 @@ function rules(c) {
   return r;
 }
 
+// ---- Stores (adresse, distance) --------------------------------------------
+// La liste des campagnes ne donne que nom + logo des boutiques ; /public/stores donne l'adresse et la position.
+async function loadShops() {
+  const q = S.pos ? `?lat=${S.pos.lat}&lng=${S.pos.lng}&radius=${S.near ? S.near.radius : 50}` : '';
+  try {
+    const list = await api('/stores' + q);
+    (Array.isArray(list) ? list : []).forEach(x => { S.shops[x.id] = x; });
+  } catch {}
+  document.querySelectorAll('.st [data-store]').forEach(b => { const d = dist(b.dataset.store); const sm = b.querySelector('small'); if (sm) sm.textContent = d ? '· ' + d : ''; });
+}
+function km(id) {
+  const c = S.shops[id]?.address?.location?.coordinates;
+  if (!S.pos || !c || c.length < 2) return null;
+  const [lng, lat] = c, R = 6371, r = x => x * Math.PI / 180;
+  const a = Math.sin(r(lat - S.pos.lat) / 2) ** 2 + Math.cos(r(S.pos.lat)) * Math.cos(r(lat)) * Math.sin(r(lng - S.pos.lng) / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+function dist(id) {
+  const k = km(id); if (k == null) return '';
+  return k < 1 ? `${Math.max(50, Math.round(k * 20) * 50)} m` : `${new Intl.NumberFormat(loc(), {maximumFractionDigits: k < 10 ? 1 : 0}).format(k)} km`;
+}
+function addrLines(a) {
+  if (!a) return [];
+  const country = /^[A-Z]{2}$/.test(a.country || '') ? region(a.country) : a.country;
+  return [a.line1, a.line2, [a.zipCode, a.city].filter(Boolean).join(' '), [a.state, country].filter(Boolean).join(', ')].filter(Boolean);
+}
+function directionsUrl(sh) {
+  const c = sh?.address?.location?.coordinates;
+  const dest = c && c.length > 1 ? `${c[1]},${c[0]}` : addrLines(sh?.address).join(', ');
+  return dest ? 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(dest) : '';
+}
+function openShop(id) {
+  const base = S.campaigns.flatMap(c => c.stores || []).find(x => x.id === id) || {};
+  const sh = Object.assign({}, base, S.shops[id] || {});
+  const lines = addrLines(sh.address), d = dist(id), url = directionsUrl(sh);
+  const offers = S.campaigns.filter(c => (c.stores || []).some(x => x.id === id));
+  $('dt').textContent = sh.name || '';
+  $('steps').innerHTML = '';
+  $('db').innerHTML = `<div class="sh">
+    <div class="shop">${safeUrl(sh.logo) ? `<img src="${esc(safeUrl(sh.logo))}" alt="">` : '<i></i>'}
+      <div><address>${lines.length ? lines.map(esc).join('<br>') : esc(t('noAddress'))}</address>${d ? `<b>${esc(t('away', {x: d}))}</b>` : ''}</div></div>
+    ${url ? `<a class="btn ghost" href="${esc(url)}" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8 2 5 5 5 9c0 5 7 13 7 13s7-8 7-13c0-4-3-7-7-7z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="9" r="2.5" fill="currentColor"/></svg>${esc(t('directions'))}</a>` : ''}
+    ${offers.length ? `<h3>${esc(t('storeOffers'))}</h3>${offers.map(c => `<button class="ofr" type="button" data-offer="${esc(c.id)}"><span>${esc(c.title)}</span>${S.quizzes[c.id]?.length ? `<em>${esc(t(S.quizzes[c.id].some(x => x.type !== 'Survey') ? 'tagQuiz' : 'tagSurvey'))}</em>` : ''}</button>`).join('')}` : ''}
+  </div>`;
+  $('db').querySelectorAll('[data-offer]').forEach(b => b.onclick = () => { const c = S.campaigns.find(x => x.id === b.dataset.offer); if (c) open(c); });
+  if (!dlg.open) dlg.showModal();
+}
+
 // ---- List ----------------------------------------------------------------
 // Badge « Quiz » / « Sondage » : la liste des campagnes ne dit pas s'il y a un quiz,
 // on interroge donc /campaign/{id}/quiz pour chaque campagne affichée.
@@ -304,7 +367,7 @@ function card(c) {
     <div class="bd">
       <h3>${esc(c.title)}</h3>
       <p class="ds">${esc(c.description)}</p>
-      ${stores.length ? `<div class="st">${stores.slice(0, 4).map(s => `<span>${safeUrl(s.logo) ? `<img src="${esc(safeUrl(s.logo))}" alt="">` : '<i></i>'}${esc(s.name)}</span>`).join('')}${stores.length > 4 ? `<span>+${stores.length - 4}</span>` : ''}</div>` : ''}
+      ${stores.length ? `<div class="st">${stores.slice(0, 4).map(s => { const d = dist(s.id); return `<button type="button" data-store="${esc(s.id)}" aria-label="${esc(t('seeStore', {name: s.name}))}">${safeUrl(s.logo) ? `<img src="${esc(safeUrl(s.logo))}" alt="">` : '<i></i>'}${esc(s.name)}<small>${d ? '· ' + esc(d) : ''}</small></button>`; }).join('')}${stores.length > 4 ? `<span>+${stores.length - 4}</span>` : ''}</div>` : ''}
       <ul class="rl">${rules(c).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
     </div>
     <div class="ft"><button class="btn" type="button" data-id="${esc(c.id)}">${esc(t('cta'))}</button></div>
@@ -324,6 +387,7 @@ async function load() {
     $('list').innerHTML = S.campaigns.length ? S.campaigns.map(card).join('')
       : stateBox(t('emptyT'), t(S.near ? 'emptyNear' : 'emptyAll'), '');
     loadQuizzes(S.campaigns);
+    loadShops();
     if (S.openId) { const c = S.campaigns.find(x => x.id === S.openId); S.openId = null; if (c) open(c); }
   } catch (e) {
     $('list').innerHTML = '';
@@ -334,6 +398,7 @@ async function load() {
   }
 }
 $('list').addEventListener('click', e => {
+  const st = e.target.closest('[data-store]'); if (st) return openShop(st.dataset.store);
   const b = e.target.closest('button[data-id]'); if (!b) return;
   const c = S.campaigns.find(x => x.id === b.dataset.id); if (c) open(c);
 });
@@ -348,7 +413,7 @@ $('fNear').onclick = () => {
   $('fNear').disabled = true;
   navigator.geolocation.getCurrentPosition(p => {
     $('fNear').disabled = false;
-    S.storeId = null; S.near = {lat: p.coords.latitude, lng: p.coords.longitude, radius: +$('radius').value};
+    S.storeId = null; S.pos = {lat: p.coords.latitude, lng: p.coords.longitude}; S.near = {lat: S.pos.lat, lng: S.pos.lng, radius: +$('radius').value};
     setFilter(true); load();
   }, () => { $('fNear').disabled = false; note(esc(t('geoDenied'))); }, {timeout: 10000});
 };
@@ -487,6 +552,10 @@ function demo(path, body) {
   ]};
   return new Promise(res => setTimeout(() => {
     if (path === '/supported_languages') return res([]);
+    if (path.startsWith('/stores')) return res([
+      {id: 's1', name: 'Boulangerie du Marché', isActive: true, address: {line1: '12 rue des Martyrs', city: 'Paris', zipCode: '75009', country: 'FR', location: {type: 'Point', coordinates: [2.3399, 48.8790]}}},
+      {id: 's2', name: 'Café Lumière', isActive: true, address: {line1: '4 place Sainte-Opportune', city: 'Paris', zipCode: '75001', country: 'FR', location: {type: 'Point', coordinates: [2.3468, 48.8598]}}}
+    ]);
     if (path === '/campaigns') return res(camps);
     const m = path.match(/^\/campaign\/([^/]+)\/(quiz|quiz\/answers|download_voucher)$/);
     if (m && m[2] === 'quiz') return res(quiz[decodeURIComponent(m[1])] || []);
