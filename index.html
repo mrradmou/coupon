@@ -88,8 +88,11 @@ button{cursor:pointer}
 main{padding-block:8px 64px}
 .demo{display:inline-block;font-size:13px;font-weight:600;color:var(--acc-ink);background:var(--soft);border-radius:999px;padding:4px 12px;margin:0 0 16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px}
-.tk{background:var(--card);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;overflow:hidden;transition:box-shadow .2s,transform .2s}
+.tk{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;overflow:hidden;transition:box-shadow .2s,transform .2s}
 .tk:hover{box-shadow:0 12px 30px #15171c14;transform:translateY(-2px)}
+.bdg{position:absolute;top:12px;left:12px;display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 8px;border-radius:999px;background:#15171c;color:#fff;font-size:13px;font-weight:600;box-shadow:0 2px 8px #0003}
+.bdg svg{flex:none}
+.bdg:empty{display:none}
 .tk img.bn{width:100%;aspect-ratio:16/8;object-fit:cover;display:block;background:var(--fill)}
 .tk .ph{aspect-ratio:16/7;background:var(--soft) radial-gradient(circle at 1px 1px,#f0472b26 1.5px,transparent 0) 0 0/18px 18px;display:grid;place-items:center}
 .tk .bd{padding:16px 18px 18px;flex:1;display:flex;flex-direction:column;gap:10px}
@@ -180,7 +183,8 @@ const S = {
   storeName: null,
   storeId: qs.get('store'),
   openId: qs.get('campaign'),
-  near: null, demo: false, campaigns: [], c: null, quiz: [], answers: {}
+  near: null, demo: false, campaigns: [], c: null, quiz: [], answers: {},
+  quizzes: {}  // id de campagne -> questions (rempli au chargement de la liste)
 };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -269,10 +273,33 @@ function rules(c) {
 }
 
 // ---- List ----------------------------------------------------------------
+// Badge « Quiz » / « Sondage » : la liste des campagnes ne dit pas s'il y a un quiz,
+// on interroge donc /campaign/{id}/quiz pour chaque campagne affichée.
+const ICON_Q = '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.2 6.2a1.9 1.9 0 1 1 2.6 1.8c-.5.2-.8.6-.8 1.1v.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="11.8" r="1" fill="currentColor"/></svg>';
+function badge(id) {
+  const q = S.quizzes[id];
+  if (!q || !q.length) return '';
+  return ICON_Q + esc(t(q.some(x => x.type !== 'Survey') ? 'tagQuiz' : 'tagSurvey'));
+}
+async function loadQuizzes(list) {
+  const todo = list.filter(c => !(c.id in S.quizzes));
+  let i = 0;
+  const worker = async () => {
+    while (i < todo.length) {
+      const c = todo[i++];
+      try { const q = await api(`/campaign/${encodeURIComponent(c.id)}/quiz`); S.quizzes[c.id] = Array.isArray(q) ? q : []; }
+      catch { continue; }
+      const el = document.querySelector(`.bdg[data-id="${CSS.escape(c.id)}"]`);
+      if (el) el.innerHTML = badge(c.id);
+    }
+  };
+  await Promise.all(Array.from({length: Math.min(4, todo.length)}, worker));
+}
 function card(c) {
   const bn = safeUrl(c.banner);
   const stores = (c.stores || []).filter(s => s.isActive !== false);
   return `<article class="tk">
+    <span class="bdg" data-id="${esc(c.id)}">${badge(c.id)}</span>
     ${bn ? `<img class="bn" src="${esc(bn)}" alt="" loading="lazy">` : `<div class="ph" aria-hidden="true"><svg width="84" height="56" viewBox="0 0 72 48"><path d="M8 4h56a4 4 0 0 1 4 4v8a8 8 0 0 0 0 16v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-8a8 8 0 0 0 0-16V8a4 4 0 0 1 4-4z" fill="#f0472b"/><path d="M50 8v32" stroke="#fff" stroke-opacity=".7" stroke-width="2.5" stroke-dasharray="3 4"/><path d="M18 31l14-14" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="19" cy="18" r="3" fill="#fff"/><circle cx="31" cy="30" r="3" fill="#fff"/></svg></div>`}
     <div class="bd">
       <h3>${esc(c.title)}</h3>
@@ -296,6 +323,7 @@ async function load() {
     S.campaigns = await api('/campaigns', body) || [];
     $('list').innerHTML = S.campaigns.length ? S.campaigns.map(card).join('')
       : stateBox(t('emptyT'), t(S.near ? 'emptyNear' : 'emptyAll'), '');
+    loadQuizzes(S.campaigns);
     if (S.openId) { const c = S.campaigns.find(x => x.id === S.openId); S.openId = null; if (c) open(c); }
   } catch (e) {
     $('list').innerHTML = '';
@@ -341,7 +369,7 @@ async function open(c) {
   $('steps').innerHTML = '';
   $('db').innerHTML = `<p>${esc(t('loading'))}</p>`;
   if (!dlg.open) dlg.showModal();
-  try { const q = await api(`/campaign/${encodeURIComponent(c.id)}/quiz`); S.quiz = Array.isArray(q) ? q : []; } catch { S.quiz = []; }
+  try { const q = await api(`/campaign/${encodeURIComponent(c.id)}/quiz`); S.quiz = Array.isArray(q) ? q : []; S.quizzes[c.id] = S.quiz; } catch { S.quiz = []; }
   S.quiz.length ? quizStep() : formStep();
 }
 
