@@ -20,6 +20,7 @@ window.I18N = {
     checkForm: "Vérifiez le nom, l'e-mail et le numéro de téléphone.", back: 'Retour', submit: 'Recevoir mon coupon', sending: 'Envoi…',
     sentT: 'Coupon envoyé', wrongT: 'Mauvaise réponse', wrongM: "Ce coupon n'a pas pu être débloqué : au moins une réponse est incorrecte. Vous pouvez retenter le quiz.",
     later: 'Plus tard', retryQuiz: 'Retenter le quiz', seeOthers: 'Voir les autres offres', storeOffers: 'Offres en cours dans cette boutique', directions: 'Itinéraire', away: 'à {x}', noAddress: 'Adresse non communiquée', seeStore: 'Voir la boutique {name}',
+    catAll: 'Toutes', catFilter: 'Filtrer par catégorie', emptyCat: 'Aucune offre dans cette catégorie pour le moment.',
     err: 'Erreur {n}'
   },
   en: {
@@ -41,6 +42,7 @@ window.I18N = {
     checkForm: 'Check your name, email and phone number.', back: 'Back', submit: 'Get my coupon', sending: 'Sending…',
     sentT: 'Coupon sent', wrongT: 'Wrong answer', wrongM: "This coupon couldn't be unlocked: at least one answer is wrong. You can take the quiz again.",
     later: 'Later', retryQuiz: 'Retake the quiz', seeOthers: 'See other offers', storeOffers: 'Current offers at this shop', directions: 'Directions', away: '{x} away', noAddress: 'Address not provided', seeStore: 'See shop {name}',
+    catAll: 'All', catFilter: 'Filter by category', emptyCat: 'No offers in this category right now.',
     err: 'Error {n}'
   },
   de: {
@@ -62,6 +64,7 @@ window.I18N = {
     checkForm: 'Prüfen Sie Name, E-Mail und Telefonnummer.', back: 'Zurück', submit: 'Gutschein erhalten', sending: 'Wird gesendet…',
     sentT: 'Gutschein gesendet', wrongT: 'Falsche Antwort', wrongM: 'Dieser Gutschein konnte nicht freigeschaltet werden: Mindestens eine Antwort ist falsch. Sie können das Quiz erneut machen.',
     later: 'Später', retryQuiz: 'Quiz wiederholen', seeOthers: 'Weitere Angebote', storeOffers: 'Aktuelle Angebote in diesem Geschäft', directions: 'Route', away: '{x} entfernt', noAddress: 'Keine Adresse angegeben', seeStore: 'Geschäft {name} ansehen',
+    catAll: 'Alle', catFilter: 'Nach Kategorie filtern', emptyCat: 'Derzeit keine Angebote in dieser Kategorie.',
     err: 'Fehler {n}'
   },
   es: {
@@ -83,6 +86,7 @@ window.I18N = {
     checkForm: 'Revisa el nombre, el correo y el número de teléfono.', back: 'Volver', submit: 'Recibir mi cupón', sending: 'Enviando…',
     sentT: 'Cupón enviado', wrongT: 'Respuesta incorrecta', wrongM: 'No se pudo desbloquear este cupón: al menos una respuesta es incorrecta. Puedes volver a intentar el quiz.',
     later: 'Más tarde', retryQuiz: 'Repetir el quiz', seeOthers: 'Ver otras ofertas', storeOffers: 'Ofertas actuales en esta tienda', directions: 'Cómo llegar', away: 'a {x}', noAddress: 'Dirección no indicada', seeStore: 'Ver la tienda {name}',
+    catAll: 'Todas', catFilter: 'Filtrar por categoría', emptyCat: 'No hay ofertas en esta categoría por ahora.',
     err: 'Error {n}'
   },
   it: {
@@ -104,6 +108,7 @@ window.I18N = {
     checkForm: 'Controlla nome, e-mail e numero di telefono.', back: 'Indietro', submit: 'Ricevi il coupon', sending: 'Invio…',
     sentT: 'Coupon inviato', wrongT: 'Risposta sbagliata', wrongM: 'Non è stato possibile sbloccare questo coupon: almeno una risposta è sbagliata. Puoi rifare il quiz.',
     later: 'Più tardi', retryQuiz: 'Rifai il quiz', seeOthers: 'Vedi altre offerte', storeOffers: 'Offerte in corso in questo negozio', directions: 'Indicazioni', away: 'a {x}', noAddress: 'Indirizzo non indicato', seeStore: 'Vedi il negozio {name}',
+    catAll: 'Tutte', catFilter: 'Filtra per categoria', emptyCat: 'Nessuna offerta in questa categoria al momento.',
     err: 'Errore {n}'
   },
   pt: {
@@ -125,6 +130,7 @@ window.I18N = {
     checkForm: 'Verifique o nome, o e-mail e o número de telefone.', back: 'Voltar', submit: 'Receber o meu cupão', sending: 'A enviar…',
     sentT: 'Cupão enviado', wrongT: 'Resposta errada', wrongM: 'Não foi possível desbloquear este cupão: pelo menos uma resposta está errada. Pode repetir o quiz.',
     later: 'Mais tarde', retryQuiz: 'Repetir o quiz', seeOthers: 'Ver outras ofertas', storeOffers: 'Ofertas atuais nesta loja', directions: 'Direções', away: 'a {x}', noAddress: 'Morada não indicada', seeStore: 'Ver a loja {name}',
+    catAll: 'Todas', catFilter: 'Filtrar por categoria', emptyCat: 'Sem ofertas nesta categoria de momento.',
     err: 'Erro {n}'
   },
   nl: {
@@ -146,6 +152,7 @@ window.I18N = {
     checkForm: 'Controleer je naam, e-mailadres en telefoonnummer.', back: 'Terug', submit: 'Coupon ontvangen', sending: 'Verzenden…',
     sentT: 'Coupon verzonden', wrongT: 'Fout antwoord', wrongM: 'Deze coupon kon niet worden ontgrendeld: minstens één antwoord is fout. Je kunt de quiz opnieuw doen.',
     later: 'Later', retryQuiz: 'Quiz opnieuw doen', seeOthers: 'Andere aanbiedingen bekijken', storeOffers: 'Actuele aanbiedingen in deze winkel', directions: 'Route', away: 'op {x}', noAddress: 'Geen adres opgegeven', seeStore: 'Winkel {name} bekijken',
+    catAll: 'Alle', catFilter: 'Filteren op categorie', emptyCat: 'Momenteel geen aanbiedingen in deze categorie.',
     err: 'Fout {n}'
   },
   da: {
@@ -167,6 +174,7 @@ window.I18N = {
     checkForm: 'Tjek navn, e-mail og telefonnummer.', back: 'Tilbage', submit: 'Få min kupon', sending: 'Sender…',
     sentT: 'Kupon sendt', wrongT: 'Forkert svar', wrongM: 'Kuponen kunne ikke låses op: mindst ét svar er forkert. Du kan tage quizzen igen.',
     later: 'Senere', retryQuiz: 'Tag quizzen igen', seeOthers: 'Se andre tilbud', storeOffers: 'Aktuelle tilbud i denne butik', directions: 'Rutevejledning', away: '{x} væk', noAddress: 'Ingen adresse oplyst', seeStore: 'Se butikken {name}',
+    catAll: 'Alle', catFilter: 'Filtrér efter kategori', emptyCat: 'Ingen tilbud i denne kategori lige nu.',
     err: 'Fejl {n}'
   },
   sv: {
@@ -188,6 +196,7 @@ window.I18N = {
     checkForm: 'Kontrollera namn, e-post och telefonnummer.', back: 'Tillbaka', submit: 'Få min kupong', sending: 'Skickar…',
     sentT: 'Kupong skickad', wrongT: 'Fel svar', wrongM: 'Kupongen kunde inte låsas upp: minst ett svar är fel. Du kan göra quizet igen.',
     later: 'Senare', retryQuiz: 'Gör quizet igen', seeOthers: 'Se andra erbjudanden', storeOffers: 'Aktuella erbjudanden i den här butiken', directions: 'Vägbeskrivning', away: '{x} bort', noAddress: 'Ingen adress angiven', seeStore: 'Visa butiken {name}',
+    catAll: 'Alla', catFilter: 'Filtrera efter kategori', emptyCat: 'Inga erbjudanden i den här kategorin just nu.',
     err: 'Fel {n}'
   },
   no: {
@@ -209,6 +218,7 @@ window.I18N = {
     checkForm: 'Sjekk navn, e-post og telefonnummer.', back: 'Tilbake', submit: 'Få kupongen min', sending: 'Sender…',
     sentT: 'Kupong sendt', wrongT: 'Feil svar', wrongM: 'Kupongen kunne ikke låses opp: minst ett svar er feil. Du kan ta quizen på nytt.',
     later: 'Senere', retryQuiz: 'Ta quizen på nytt', seeOthers: 'Se andre tilbud', storeOffers: 'Aktuelle tilbud i denne butikken', directions: 'Veibeskrivelse', away: '{x} unna', noAddress: 'Ingen adresse oppgitt', seeStore: 'Se butikken {name}',
+    catAll: 'Alle', catFilter: 'Filtrer etter kategori', emptyCat: 'Ingen tilbud i denne kategorien akkurat nå.',
     err: 'Feil {n}'
   },
   ja: {
@@ -230,6 +240,7 @@ window.I18N = {
     checkForm: '氏名、メールアドレス、電話番号をご確認ください。', back: '戻る', submit: 'クーポンを受け取る', sending: '送信中…',
     sentT: 'クーポンを送信しました', wrongT: '不正解です', wrongM: '少なくとも1問が不正解のため、このクーポンは獲得できませんでした。クイズに再挑戦できます。',
     later: 'あとで', retryQuiz: 'クイズに再挑戦', seeOthers: 'ほかのオファーを見る', storeOffers: 'この店舗の開催中のオファー', directions: '経路', away: 'ここから{x}', noAddress: '住所は未登録です', seeStore: '{name}の店舗情報',
+    catAll: 'すべて', catFilter: 'カテゴリで絞り込む', emptyCat: 'このカテゴリには現在オファーがありません。',
     err: 'エラー {n}'
   }
 };
